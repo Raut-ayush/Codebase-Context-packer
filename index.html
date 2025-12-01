@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
+        darkMode: 'class',
         theme: {
           extend: {
             colors: {
@@ -31,7 +32,7 @@
 }
 </script>
 </head>
-  <body class="bg-slate-950 text-slate-200 antialiased min-h-screen">
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-200 antialiased min-h-screen transition-colors duration-300">
     <div id="root"></div>
   </body>
 </html>

@@ -1,14 +1,5 @@
-import { FileEntry, IGNORED_DIRECTORIES, IGNORED_EXTENSIONS } from '../types';
-
-export const isBinaryFile = (fileName: string): boolean => {
-  const ext = '.' + fileName.split('.').pop()?.toLowerCase();
-  return IGNORED_EXTENSIONS.includes(ext);
-};
-
-export const shouldIgnorePath = (path: string): boolean => {
-  const parts = path.split('/');
-  return parts.some(part => IGNORED_DIRECTORIES.includes(part));
-};
+import { FileEntry } from '../types';
+import { matchesAnyPattern, hasIgnoredExtension } from './patternMatcher';
 
 export const readFileContent = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -23,6 +14,8 @@ export const readFileContent = (file: File): Promise<string> => {
 
 export const processFiles = async (
   fileList: FileList, 
+  ignorePatterns: string[],
+  ignoreExtensions: string[],
   onProgress: (current: number, total: number) => void
 ): Promise<FileEntry[]> => {
   const processedFiles: FileEntry[] = [];
@@ -31,13 +24,22 @@ export const processFiles = async (
 
   for (let i = 0; i < total; i++) {
     const file = filesArray[i];
-    onProgress(i + 1, total);
+    
+    // throttle progress updates slightly
+    if (i % 5 === 0 || i === total - 1) {
+        onProgress(i + 1, total);
+    }
 
     // webkitRelativePath gives us "folder/subfolder/file.ext"
     const path = file.webkitRelativePath || file.name;
     
-    if (shouldIgnorePath(path)) continue;
-    if (isBinaryFile(file.name)) continue;
+    // 1. Check Ignore Patterns (Directories, specific files, wildcards)
+    if (matchesAnyPattern(path, ignorePatterns)) continue;
+
+    // 2. Check Extension (Binary files)
+    if (hasIgnoredExtension(file.name, ignoreExtensions)) continue;
+
+    // 3. Size Check
     // Skip large files (> 500KB) to avoid browser freezing/token limits
     if (file.size > 500 * 1024) continue; 
 

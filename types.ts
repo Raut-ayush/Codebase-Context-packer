@@ -19,7 +19,34 @@ export enum OutputFormat {
   JSON = 'JSON'
 }
 
-export const IGNORED_DIRECTORIES = [
+export interface Bundle {
+  id: string;
+  name: string;
+  description?: string;
+  patterns: string[]; // e.g. ["src/components/**/*.tsx", "src/hooks/*"]
+}
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: string;
+  x?: number;
+  y?: number;
+  vx?: number;
+  vy?: number;
+  radius?: number;
+  color?: string;
+  connections: number;
+}
+
+export interface GraphLink {
+  source: string;
+  target: string;
+  sourceNode?: GraphNode;
+  targetNode?: GraphNode;
+}
+
+export const DEFAULT_IGNORED_DIRECTORIES = [
   'node_modules',
   '.git',
   '.next',
@@ -34,7 +61,7 @@ export const IGNORED_DIRECTORIES = [
   'obj'
 ];
 
-export const IGNORED_EXTENSIONS = [
+export const DEFAULT_IGNORED_EXTENSIONS = [
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp',
   '.mp4', '.mov', '.mp3', '.wav',
   '.pdf', '.zip', '.tar', '.gz', '.7z', '.rar',
